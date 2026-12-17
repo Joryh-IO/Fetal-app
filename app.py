@@ -40,6 +40,15 @@ CLASS_NAMES = ["Fetal abdomen", "Fetal brain", "Fetal femur", "Fetal thorax", "M
 
 # Model outputs 10 points = 5 consecutive pairs. Check the order matches your annotation files.
 LANDMARK_NAMES = ["BPD", "OFD", "TAD", "APAD", "FL"]
+
+## new edit
+# Which measurement lines belong to which predicted plane
+PLANE_LANDMARKS = {
+    "Fetal brain":   ["BPD", "OFD"],
+    "Fetal abdomen": ["TAD", "APAD"],
+    "Fetal femur":   ["FL"],
+    # Fetal thorax, Maternal cervix, Other: no lines
+}
 # ---------------------------------------------------------------------------
 
 
@@ -117,6 +126,9 @@ def run_model(key, x, orig_size, mm_per_pixel=None):
             "length_px": round(length_px, 1),
             "length_mm": round(length_px * mm_per_pixel, 1) if mm_per_pixel else None,
         })
+      ## new edit
+    top = CLASS_NAMES[int(order[0])]
+    landmarks = [l for l in landmarks if l["name"] in PLANE_LANDMARKS.get(top, [])]
     return {
         "model": key,
         "label": MODELS[key]["label"],
